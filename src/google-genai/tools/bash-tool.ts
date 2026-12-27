@@ -21,8 +21,12 @@ export class BashTool {
   }
 
   private spawnBash(): ChildProcess {
+    const tmpDir = path.join(this.cwd, "tmp");
+    fs.mkdirSync(tmpDir, { recursive: true });
+
     return spawn("/bin/bash", ["--norc", "--noprofile"], {
       cwd: this.cwd,
+      env: { ...process.env, TMPDIR: tmpDir },
       stdio: ["pipe", "pipe", "pipe"],
     });
   }
@@ -54,7 +58,7 @@ export class BashTool {
         if (markerIndex !== -1) {
           stdout = stdout.slice(0, markerIndex);
           cleanup();
-          resolve(truncateAndLog((stdout + stderr).trim()));
+          resolve(truncateAndLog((stdout + stderr).trim(), this.cwd));
         }
       };
 
@@ -66,7 +70,7 @@ export class BashTool {
         cleanup();
         const output = (stdout + stderr).trim();
         if (output) {
-          resolve(truncateAndLog(output));
+          resolve(truncateAndLog(output, this.cwd));
         } else {
           resolve(`Process exited with code ${code}`);
         }
@@ -105,14 +109,14 @@ export class BashTool {
   }
 }
 
-function truncateAndLog(output: string): string {
+function truncateAndLog(output: string, cwd: string): string {
   if (output.length <= CHAT_PREVIEW_LIMIT) {
     return output;
   }
 
   const safeOutput = output;
 
-  const logPath = path.resolve(process.cwd(), ".last_bash_output.log");
+  const logPath = path.resolve(cwd, ".last_bash_output.log");
 
   try {
     fs.writeFileSync(logPath, safeOutput, "utf8");
@@ -132,6 +136,6 @@ ${head}
 ${tail}
 --- END OF PREVIEW ---
 
-The full un-truncated output was written to the absolute path: '${logPath}'. 
-If you need to search or inspect the omitted section, use 'grep' or use the 'text_editor' tool to view specific line ranges of '${logPath}'.]`;
+The full un-truncated output was written to the absolute path: '${logPath}'.
+If you need to search or inspect the omitted section, use 'grep' or 'sed'/'head'/'tail' on '${logPath}'.]`;
 }

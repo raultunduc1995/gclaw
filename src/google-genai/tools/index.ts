@@ -1,12 +1,11 @@
 import path from "path";
 import { GROUPS_DIR, logger } from "../../core/utils/index.js";
 import { BashTool } from "./bash-tool.js";
-import { TextEditorTool } from "./text-editor-tool.js";
 import type { SqliteRepository } from "../../core/repositories/index.js";
 import { createUrlContextTool, type UrlContextTool } from "./url-context-tool.js";
 import { allDeclarations } from "./tools-definitions.js";
 
-export { BashTool, TextEditorTool, type UrlContextTool, createUrlContextTool, allDeclarations };
+export { BashTool, type UrlContextTool, createUrlContextTool, allDeclarations };
 
 export interface AgentTools {
   execute(name: string, args: Record<string, unknown>): Promise<Record<string, unknown>>;
@@ -17,7 +16,6 @@ export const createAgentTools = async (groupFolder: string, chatJid: string, rep
   const groupPath = path.resolve(GROUPS_DIR, groupFolder);
 
   let bash: BashTool | null = BashTool.init(groupPath);
-  const textEditor: TextEditorTool = TextEditorTool.init(groupPath);
   const urlContext: UrlContextTool = createUrlContextTool();
 
   const execute = async (name: string, args: Record<string, unknown>): Promise<Record<string, unknown>> => {
@@ -28,11 +26,6 @@ export const createAgentTools = async (groupFolder: string, chatJid: string, rep
         const command = args.command as string;
         const restart = args.restart as boolean | undefined;
         const result = await bash!.execute({ command, restart });
-        return { result };
-      }
-
-      if (name === "text_editor") {
-        const result = await textEditor!.execute(args);
         return { result };
       }
 

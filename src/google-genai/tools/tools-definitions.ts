@@ -3,7 +3,8 @@ import { type FunctionDeclaration, Type } from "@google/genai";
 export const allDeclarations: FunctionDeclaration[] = [
   {
     name: "bash",
-    description: "Execute a single bash command string on the local server.",
+    description:
+      "Execute a single bash command string on the local server. Use ./tmp (also set as $TMPDIR) inside the current working directory for temporary files.",
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -17,59 +18,6 @@ export const allDeclarations: FunctionDeclaration[] = [
         },
       },
       required: ["command"],
-    },
-  },
-  {
-    name: "text_editor",
-    description: "Executes a text editor command such as view, replace_lines, create, or insert on a specified file path.",
-    parameters: {
-      type: Type.OBJECT,
-      properties: {
-        command: {
-          type: Type.STRING,
-          description: "The type of editor command to execute.",
-          enum: ["view", "replace_lines", "create", "insert"],
-        },
-        path: {
-          type: Type.STRING,
-          description: "The file system path where the command should be executed.",
-        },
-        view_range: {
-          type: Type.ARRAY,
-          description: "Optional: A tuple containing the starting and ending line numbers to view [start, end]. Only used with 'view' command.",
-          items: {
-            type: Type.INTEGER,
-          },
-          minItems: "2",
-          maxItems: "2",
-        },
-        new_str: {
-          type: Type.STRING,
-          description: "The text content to replace the specified lines with. Required only for 'replace_lines' command.",
-        },
-        replace_range: {
-          type: Type.ARRAY,
-          description: "A tuple containing the starting and ending line numbers to replace [start, end]. Required only for 'replace_lines' command.",
-          items: {
-            type: Type.INTEGER,
-          },
-          minItems: "2",
-          maxItems: "2",
-        },
-        file_text: {
-          type: Type.STRING,
-          description: "The initial text content for creating a file. Required only for 'create' command.",
-        },
-        insert_line: {
-          type: Type.INTEGER,
-          description: "The line number where text should be inserted. Required only for 'insert' command.",
-        },
-        insert_text: {
-          type: Type.STRING,
-          description: "The text content to insert. Required only for 'insert' command.",
-        },
-      },
-      required: ["command", "path"],
     },
   },
   {
